@@ -2,13 +2,13 @@
 
 import glob
 import logging
+from multiprocessing import Pool
 from pathlib import Path
 from typing import Optional, Union
 
 import geopandas as gpd
 import pandas as pd
 import shapely
-from ray.util.multiprocessing import Pool
 
 from lantmateriet.config import config_50
 from lantmateriet.geometry import Geometry
