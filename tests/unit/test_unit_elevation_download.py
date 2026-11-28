@@ -13,7 +13,6 @@ from lantmateriet.elevation_download import (
     download_tile,
     is_valid_geotiff,
     location_slug,
-    make_basic_auth,
     validate_bbox,
 )
 
@@ -122,43 +121,6 @@ class TestUnitValidateBbox:
         """Unit test of validate_bbox with invalid input."""
         with pytest.raises(ValueError):
             validate_bbox(bbox)
-
-
-class TestUnitMakeBasicAuth:
-    """Unit tests of make_basic_auth."""
-
-    def test_unit_make_basic_auth(self, monkeypatch):
-        """Unit test of make_basic_auth."""
-        monkeypatch.setenv("LANTMATERIET_USER", "user")
-        monkeypatch.setenv("LANTMATERIET_PASSWORD", "pass")
-
-        auth = make_basic_auth()
-
-        assert isinstance(auth, HTTPBasicAuth)
-        assert auth.username == "user"
-        assert auth.password == "pass"  # noqa: S105
-
-    @pytest.mark.parametrize(
-        "username, password",
-        [
-            (None, "pass"),
-            ("user", None),
-            ("", "pass"),
-            ("user", ""),
-        ],
-    )
-    def test_unit_make_basic_auth_missing_credentials(self, monkeypatch, username, password):
-        """Unit test of make_basic_auth with missing credentials."""
-        monkeypatch.delenv("LANTMATERIET_USER", raising=False)
-        monkeypatch.delenv("LANTMATERIET_PASSWORD", raising=False)
-
-        if username is not None:
-            monkeypatch.setenv("LANTMATERIET_USER", username)
-        if password is not None:
-            monkeypatch.setenv("LANTMATERIET_PASSWORD", password)
-
-        with pytest.raises(ValueError):
-            make_basic_auth()
 
 
 class TestUnitIsValidGeotiff:

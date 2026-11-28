@@ -15,8 +15,10 @@ from pystac import Item
 from pystac_client import Client
 from requests.auth import HTTPBasicAuth
 
+from lantmateriet.download_api import HEIGHT_URL
+from lantmateriet.utils import get_basic_auth
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-STAC_URL = "https://api.lantmateriet.se/stac-hojd/v1/"
 COLLECTION = "dtm-cog"
 DEFAULT_OUTPUT_ROOT = PROJECT_ROOT / "data" / "elevation"
 REQUEST_TIMEOUT_SECONDS = 200
@@ -107,28 +109,9 @@ def find_tiles(bbox: tuple[float, float, float, float], collection: str = COLLEC
     Returns:
         all items intersecting the bounding box
     """
-    client = Client.open(STAC_URL)
+    client = Client.open(HEIGHT_URL)
     search = client.search(collections=[collection], bbox=list(bbox))
     return list(search.items())
-
-
-def make_basic_auth() -> HTTPBasicAuth:
-    """Build HTTP basic authentication from environment variables.
-
-    Returns:
-        HTTP basic authentication object
-
-    Raises:
-        ValueError
-    """
-    username = os.environ.get("LANTMATERIET_USER")
-    password = os.environ.get("LANTMATERIET_PASSWORD")
-    if not username or not password:
-        raise ValueError(
-            "Lantmäteriet download credentials are required. Set both "
-            "LANTMATERIET_USER and LANTMATERIET_PASSWORD in the environment."
-        )
-    return HTTPBasicAuth(username, password)
 
 
 def is_valid_geotiff(path: Path) -> bool:
@@ -256,7 +239,7 @@ def download_elevation_tiles(
     validate_bbox(selected_bbox)
 
     destination_dir = output_dir or DEFAULT_OUTPUT_ROOT / slug
-    authorization = auth or make_basic_auth()
+    authorization = auth or get_basic_auth()
     destination_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"Searching for {name} in collection {collection} within bbox {selected_bbox} ...")

@@ -1,6 +1,7 @@
 """Utils module."""
 
 import logging
+import os
 import time
 from functools import wraps
 from typing import Callable, Optional
@@ -105,3 +106,23 @@ def get_request(url: str, auth: Optional[HTTPBasicAuth] = None) -> requests.Resp
     logger.debug(f"Successful request from {url}.")
 
     return response
+
+
+def get_basic_auth() -> HTTPBasicAuth:
+    """Get HTTP basic authentication from environment variables.
+
+    Returns:
+        HTTP basic authentication object
+
+    Raises:
+        ValueError
+    """
+    username = os.environ.get("LANTMATERIET_USER")
+    password = os.environ.get("LANTMATERIET_PASSWORD")
+    if not username or not password:
+        raise ValueError(
+            "Lantmäteriet download credentials are required. Set both "
+            "LANTMATERIET_USER and LANTMATERIET_PASSWORD in the environment."
+        )
+
+    return HTTPBasicAuth(username, password)
