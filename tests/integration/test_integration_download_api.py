@@ -13,6 +13,8 @@ from lantmateriet.download_api import (
     LantmaterietItem,
 )
 
+ITEM_COLLECTION = "dtm-cog"
+
 
 class TestAdminBorder:
     """Integration tests for Lantmäteriet download API."""
@@ -25,14 +27,14 @@ class TestAdminBorder:
     def test_integration_download_api_collections_get_items_from_collection(self):
         """Integration test for download api collections get_items_from_collection."""
         collection = LantmaterietCollection()
-        item_key = list(collection._collections.keys())[0]
+        item_key = ITEM_COLLECTION
         collection_item = collection.get_items_from_collection(item_key, 1)[0]
         assert type(collection_item) is Item
 
     def test_integration_download_api_item(self):
         """Integration test for download api."""
         collection = LantmaterietCollection()
-        item_key = list(collection._collections.keys())[0]
+        item_key = ITEM_COLLECTION
         collection_item = collection.get_items_from_collection(item_key, 1)[0]
 
         item = LantmaterietItem(collection_item)
@@ -45,7 +47,7 @@ class TestAdminBorder:
         path = Path(tmp_dir)
 
         collection = LantmaterietCollection()
-        item_key = list(collection._collections.keys())[0]
+        item_key = ITEM_COLLECTION
         collection_item = collection.get_items_from_collection(item_key, 1)[0]
         item = LantmaterietItem(collection_item)
         item.download_assets(tmp_dir)
@@ -66,7 +68,7 @@ class TestAdminBorder:
         path = Path(tmp_dir)
 
         collection = LantmaterietCollection()
-        item_key = list(collection._collections.keys())[0]
+        item_key = ITEM_COLLECTION
         collection_item = collection.get_items_from_collection(item_key, 1)[0]
         item = LantmaterietItem(collection_item)
         item.download_assets(tmp_dir)
