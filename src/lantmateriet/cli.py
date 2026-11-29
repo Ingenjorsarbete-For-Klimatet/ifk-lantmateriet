@@ -1,9 +1,12 @@
 """CLI module."""
 
+from pathlib import Path
+
 import typer
 from tqdm import tqdm
 
 from lantmateriet.api import Lantmateriet
+from lantmateriet.elevation_download import download_elevation_tiles
 from lantmateriet.extract import extract
 
 app = typer.Typer()
@@ -26,6 +29,32 @@ def download_all(order_id: str, save_path: str):
     all_files = client.available_files
     for file in tqdm(all_files):
         client.download(file)
+
+
+@app.command()
+def download_elevation(
+    name: str,
+    lon: float,
+    lat: float,
+    radius_km: float = 10.0,
+    output_dir: Path | None = None,
+):
+    """Download elevation tiles.
+
+    Args:
+        name: name of the location, used for the output directory
+        lon: center longitude of the search area
+        lat: center latitude of the search area
+        radius_km: search radius around the center coordinate
+        output_dir: path to save tiles to, defaults to a slug subdirectory
+    """
+    download_elevation_tiles(
+        name=name,
+        center_lon=lon,
+        center_lat=lat,
+        radius_km=radius_km,
+        output_dir=output_dir,
+    )
 
 
 @app.command()

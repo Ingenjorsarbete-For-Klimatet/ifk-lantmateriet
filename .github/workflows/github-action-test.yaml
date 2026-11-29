@@ -27,7 +27,7 @@ jobs:
           LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
         run: |
           uv run python -m pytest --cov-report term-missing --cov=src tests
-          coverage json
+          uv run coverage json
       - name: Export summary stats
         if: runner.os != 'Windows' && matrix.python-version == '3.12'
         run: |

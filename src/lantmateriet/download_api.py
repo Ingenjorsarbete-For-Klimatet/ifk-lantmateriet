@@ -2,22 +2,16 @@
 
 import datetime
 import json
-import os
 import time
 from pathlib import Path
 
 from pystac import Item
 from pystac_client import Client
-from requests.auth import HTTPBasicAuth
 
-from lantmateriet.utils import get_request
+from lantmateriet.utils import get_basic_auth, get_request
 
-USER = os.environ["LANTMATERIET_USER"]
-PASS = os.environ["LANTMATERIET_PASSWORD"]
 HEIGHT_URL = "https://api.lantmateriet.se/stac-hojd/v1/"
 SLEEP_NUM = 10
-
-BASIC_AUTH = HTTPBasicAuth(USER, PASS)
 ITEM_FILE = "item.json"
 CHANGE_DATE = "andringsdatum"
 PROPERTIES = "properties"
@@ -87,8 +81,9 @@ class LantmaterietItem:
             item: item to get assets from
         """
         self.item = item
+        basic_auth = get_basic_auth()
         self.assets = {
-            k: get_request(v.href, BASIC_AUTH).content for k, v in self.item.assets.items()
+            k: get_request(v.href, basic_auth).content for k, v in self.item.assets.items()
         }
 
     def download_assets(self, location: str | Path) -> None:
